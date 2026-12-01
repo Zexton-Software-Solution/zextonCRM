@@ -114,28 +114,23 @@ def get_cloud_settings() -> dict:
 	return get_boot_context()
 
 
+US_STATES = (
+	"Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware",
+	"District of Columbia", "Florida", "Georgia", "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas",
+	"Kentucky", "Louisiana", "Maine", "Maryland", "Massachusetts", "Michigan", "Minnesota", "Mississippi",
+	"Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", "New Jersey", "New Mexico", "New York",
+	"North Carolina", "North Dakota", "Ohio", "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island",
+	"South Carolina", "South Dakota", "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington",
+	"West Virginia", "Wisconsin", "Wyoming",
+)
+
+
 def get_state_options() -> dict[str, list[str]]:
-	"""Country -> list of states, so the frontend can render a state dropdown.
+	"""Country -> list of states, so the frontend can render a state dropdown (other countries: free text).
 
-	Sourced from Zexton India Compliance's own constant when that app is installed, so the
-	options stay in sync with the desk. Returns an empty map (state field stays free
-	text) on any failure.
-
-	This runs inside ``get_boot``, so it must never raise — a failure here would break
-	the whole CRM page load. ``get_installed_apps`` can return `[]` or raise in
-	unauthenticated/boot contexts (notably on v15), so the lookup is wrapped defensively.
+	Runs inside ``get_boot``, so it must never raise: a plain constant, no lookups.
 	"""
-	try:
-		if "india_compliance" not in get_installed_apps():
-			return {}
-
-		from india_compliance.gst_india.constants import INDIAN_STATES
-
-		return {"India": list(INDIAN_STATES)}
-	except Exception:
-		# Degrade silently to free-text: this runs in boot, so the except branch
-		# must not do anything that can itself raise (e.g. logging to a missing dir).
-		return {}
+	return {"United States": list(US_STATES)}
 
 
 def is_insights_installed() -> bool:
